@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text Analyzer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: black;
+      width: 900px;
+      margin: auto;
+      padding: 20px;
+}
+    h1 {
+      text-align: center;
+      font-weight: bold;
+      color: white;
+      text-shadow: 5px 5px 5px black;
+      margin-bottom: 20px;
+}
+    textarea {
+      width: 100%;
+      height: 200px;
+      color: white;
+      background-color: rgba(128, 128, 128, 0.349);
+      border-radius: 10px;
+      border: none;
+}
+.reding {
+      text-align: right;
+      color: white;
+      font-variant: small-caps;
+      font-weight: bold;
+}
+    input, label {
+      margin-top: 20px;
+      margin-right: 10px;
+      color: white;
+      font-variant: small-caps;
+      font-weight: bold;
+}
+.box {
+      width: 200px;
+      height: 100px;
+      border-radius: 10px;
+      padding: 10px;
+      color: black;
+      font-weight: bold;
+      font-size: 18px;
+}
+.box1 {
+      background-image: linear-gradient(to left, rgba(214, 158, 236, 0.7), rgba(243, 30, 250, 0.7));
+}
+.box2 {
+      background-image: linear-gradient(to left, rgba(240, 163, 19, 0.932), rgba(231, 177, 76, 0.425));
+      position: relative;
+      left: 450px;
+      bottom: 97px;
+}
+.box3 {
+      background-image: linear-gradient(to left, rgb(189, 104, 115), rgba(180, 33, 70, 0.541));
+      position: relative;
+      left: 920px;
+      bottom: 202px;
+}
+    h5 {
+      font-weight: bold;
+      color: white;
+      margin-top: 40px;
+}
+  </style>
+</head>
+<body class="container">
+  <header>
+    <h1>Analyse your text in real-time.</h1>
+  </header>
+  <main>
+    <section>
+      <form>
+        <textarea id="tex"></textarea>
+        <div class="inputs">
+          <input type="checkbox" id="input1" />
+          <label for="input1">Exclude Spaces</label>
+          <input type="checkbox" id="input2" />
+          <label for="input2">Set Character Limit</label>
+          <p class="reding">Approx reading time: 1 minute</p>
+        </div>
+      </form>
+    </section>
+
+    <div class="box box1">
+      <span class="TotalChar"></span>
+      <p>Total Characters</p>
+    </div>
+    <div class="box box2">
+      <span class="wordCou"></span>
+      <p>Word Count</p>
+    </div>
+    <div class="box box3">
+      <span class="SenteC"></span>
+      <p>Sentence Count</p>
+    </div>
+
+    <div id="letterDensity">
+      <h5>Letter Density</h5>
+    </div>
+  </main>
+
+  <script>
+    const textarea = document.getElementById("tex");
+    const TotalChar = document.querySelector(".TotalChar");
+    const wordCou = document.querySelector(".wordCou");
+    const SenteC = document.querySelector(".SenteC");
+    const limt = document.getElementById("input2");
+
+    function TotalCharacters(text) {
+      const check = document.getElementById("input1");
+      return check.checked? text.replace(/\s/g, "").length: text.length;
+}
+
+    function WordCount(text) {
+      return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+    function sentenceCount(text) {
+      return text.split(/[.!?]+/).filter(Boolean).length;
+}
+
+    function calculerLitre(text) {
+      const cleaned = text.toUpperCase().replace(/[^A-Z]/g, "");
+      const totalLetters = cleaned.length;
+      const counts = {};
+      for (let char of cleaned) {
+        counts[char] = (counts[char] || 0) + 1;
+        }
+      return { totalLetters, counts};
+}
+
+    function NombreLetres(text) {
+      const { nbrLitr, counts} = calculerLitre(text);
+      const container = document.getElementById("letterDensity");
+      container.innerHTML = "<h5>Letter Density</h5>";
+
+      if (nbrLitr === 0) {
+        container.innerHTML += "<p style='color:white;'>No letters to analyze.</p>";
+        return;
+}
+
+      const trieLetters = Object.keys(counts).sort();
+      for (let letter of trieLetters) {
+        let count = counts[letter];
+        let percent = ((count / nbrLitr) * 100).toFixed(2);
+        let bar = document.createElement("div");
+        bar.className = "d-flex align-items-center mb-2";
+        bar.innerHTML = `
+          <span class="me-2" style="width: 20px; color:white;font-size: 18px;">${letter}</span>
+          <div class="progress flex-grow-1 me-3" style="height: 10px;">
+            <div class="progress-bar bg-secondary" style="width: ${percent}%"></div>
+          </div>
+          <span style="color:white;font-size: 18px;">${count} (${percent}%)</span>
+        `;
+        container.appendChild(bar);
+}
+}
+
+    textarea.addEventListener("input", () => {
+      if (limt.checked && textarea.value.length> 150) {
+        textarea.value = textarea.value.slice(0, 150);
+        alert("You have exceeded the maximum limit.");
+}
+
+      TotalChar.textContent = TotalCharacters(textarea.value);
+      wordCou.textContent = WordCount(textarea.value);
+      SenteC.textContent = sentenceCount(textarea.value);
+      NombreLetres(textarea.value);
+});
+  </script>
+</body>
+</html>
